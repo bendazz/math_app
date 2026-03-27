@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Practice!</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 24px;
+      padding: 3rem 4rem;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .label {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      margin-bottom: 0.75rem;
+    }
+
+    #number {
+      font-size: 6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      transition: transform 0.3s ease;
+    }
+
+    #number.pop {
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(0.5); opacity: 0; }
+      70%  { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    button {
+      margin-top: 2rem;
+      padding: 0.8rem 2.5rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 50px;
+      background: #ff6b6b;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .star {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle var(--dur) ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; }
+      50%      { opacity: 0.8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <h1>Math Practice</h1>
+  <div class="card">
+    <p class="label">Your number is...</p>
+    <div id="number">?</div>
+    <button id="btn">New Number!</button>
+  </div>
+
+  <script>
+    // Twinkling background stars
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 50; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.setProperty('--dur', (2 + Math.random() * 3) + 's');
+      s.style.setProperty('--delay', (Math.random() * 4) + 's');
+      starsEl.appendChild(s);
+    }
+
+    const numberEl = document.getElementById('number');
+
+    async function fetchNumber() {
+      const res = await fetch('/number');
+      const num = await res.json();
+      numberEl.textContent = num;
+      numberEl.classList.remove('pop');
+      // trigger reflow so animation replays
+      void numberEl.offsetWidth;
+      numberEl.classList.add('pop');
+    }
+
+    document.getElementById('btn').addEventListener('click', fetchNumber);
+
+    // Fetch on load
+    fetchNumber();
+  </script>
+</body>
+</html>
